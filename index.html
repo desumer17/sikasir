@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Si Kasir - Pameran SDN 17 Dauh Puri</title>
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/5759/5759160.png">
+
+    <!-- Tailwind CSS for Modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons for elegant icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- SweetAlert2 for modern popups -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* Custom scrollbar hiding for clean UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="bg-blue-600 text-white p-4 sticky top-0 z-50 shadow-md rounded-b-2xl">
+        <div class="container mx-auto max-w-md flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold tracking-wide">Si Kasir</h1>
+                <p class="text-xs text-blue-200">SDN 17 Dauh Puri</p>
+            </div>
+            <i class="ph ph-storefront text-3xl"></i>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="container mx-auto max-w-md p-4 mt-2" id="main-content">
+        
+        <!-- ================= BERANDA ================= -->
+        <section id="view-beranda" class="view-section animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="glass-card rounded-2xl p-6 text-center mb-6">
+                <div class="bg-blue-100 text-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="ph ph-hand-coins text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">Selamat Datang di<br>Si Kasir</h2>
+                <p class="text-sm text-gray-600 leading-relaxed">
+                    Aplikasi ini dirancang khusus untuk memudahkan pencatatan seluruh transaksi penjualan yang terjadi pada Stand Pameran SD Negeri 17 Dauh Puri.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="switchTab('catat')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-2 active:scale-95 transition-transform">
+                    <i class="ph-fill ph-plus-circle text-3xl text-blue-500"></i>
+                    <span class="text-sm font-semibold text-gray-700">Catat Transaksi</span>
+                </button>
+                <button onclick="switchTab('rekap')" class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col items-center justify-center gap-2 active:scale-95 transition-transform">
+                    <i class="ph-fill ph-chart-line-up text-3xl text-green-500"></i>
+                    <span class="text-sm font-semibold text-gray-700">Lihat Rekapan</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= CATAT TRANSAKSI ================= -->
+        <section id="view-catat" class="view-section hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="glass-card rounded-2xl p-5">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="ph ph-receipt text-blue-600"></i> Catat Penjualan Baru
+                </h2>
+                
+                <form id="form-catat" onsubmit="submitTransaksi(event)">
+                    <div class="space-y-4">
+                        <!-- Nama Barang -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Barang</label>
+                            <input type="text" id="nama_barang" required placeholder="Contoh: Es Teh Manis" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </div>
+
+                        <!-- Harga Barang -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Harga Barang (Rp)</label>
+                            <input type="text" inputmode="numeric" id="harga_barang" required placeholder="Contoh: 5.000" oninput="formatInputRupiah(this)"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </div>
+
+                        <!-- Nama Penjaga -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Nama Penjaga Stand</label>
+                            <input type="text" id="nama_penjaga" required placeholder="Nama Anda" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 pt-2">
+                            <!-- Foto Barang -->
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Foto Barang <span class="text-red-500">*</span></label>
+                                <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-1">
+                                        <i class="ph ph-camera text-2xl text-gray-400" id="icon-foto-barang"></i>
+                                        <p class="text-[10px] text-gray-500 mt-1" id="text-foto-barang">Ambil/Pilih Foto</p>
+                                    </div>
+                                    <input id="foto_barang" type="file" accept="image/*" required class="hidden" onchange="previewFile('foto_barang', 'icon-foto-barang', 'text-foto-barang')" />
+                                </label>
+                            </div>
+
+                            <!-- Foto QRIS -->
+                            <div>
+                                <label class="block text-xs font-medium text-gray-700 mb-1">Bukti QRIS <span class="text-red-500">*</span></label>
+                                <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-1">
+                                        <i class="ph ph-qr-code text-2xl text-gray-400" id="icon-foto-qris"></i>
+                                        <p class="text-[10px] text-gray-500 mt-1" id="text-foto-qris">Ambil/Pilih Foto</p>
+                                    </div>
+                                    <input id="foto_qris" type="file" accept="image/*" required class="hidden" onchange="previewFile('foto_qris', 'icon-foto-qris', 'text-foto-qris')" />
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Tombol Simpan -->
+                        <button type="submit" id="btn-submit" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-colors flex justify-center items-center gap-2">
+                            <i class="ph ph-floppy-disk"></i> Simpan Transaksi
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ================= REKAP TRANSAKSI ================= -->
+        <section id="view-rekap" class="view-section hidden animate-[fadeIn_0.3s_ease-in-out]">
+            <div class="glass-card rounded-2xl p-5 mb-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="ph ph-calendar-magnifying-glass text-green-600"></i> Filter Rekapan
+                </h2>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Dari Tanggal</label>
+                        <input type="date" id="filter_start" class="w-full px-2 py-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-green-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Sampai Tanggal</label>
+                        <input type="date" id="filter_end" class="w-full px-2 py-2 text-sm border border-gray-300 rounded-lg outline-none focus:border-green-500">
+                    </div>
+                </div>
+                <button onclick="fetchRekap()" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors flex justify-center items-center gap-2">
+                    <i class="ph ph-magnifying-glass"></i> Tampilkan Data
+                </button>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-gray-50 px-4 py-3 border-b flex justify-between items-center">
+                    <h3 class="font-semibold text-gray-700 text-sm">Hasil Rekapan</h3>
+                    <span id="total-pendapatan" class="text-sm font-bold text-green-600">Rp 0</span>
+                </div>
+                <div id="rekap-container" class="p-4 max-h-[50vh] overflow-y-auto no-scrollbar">
+                    <div class="text-center text-gray-400 py-8 text-sm">
+                        <i class="ph ph-list-magnifying-glass text-4xl mb-2"></i>
+                        <p>Silakan klik tombol "Tampilkan Data" untuk mengambil data dari server.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 w-full bg-white border-t border-gray-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)] pb-safe">
+        <div class="container mx-auto max-w-md flex justify-around">
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1 text-blue-600">
+                <i class="ph-fill ph-house text-2xl"></i>
+                <span class="text-[10px] font-medium">Beranda</span>
+            </button>
+            <button onclick="switchTab('catat')" id="nav-catat" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1 text-gray-400 hover:text-blue-500 transition-colors">
+                <i class="ph ph-pencil-simple-line text-2xl"></i>
+                <span class="text-[10px] font-medium">Catat</span>
+            </button>
+            <button onclick="switchTab('rekap')" id="nav-rekap" class="nav-btn flex-1 py-3 flex flex-col items-center gap-1 text-gray-400 hover:text-blue-500 transition-colors">
+                <i class="ph ph-files text-2xl"></i>
+                <span class="text-[10px] font-medium">Rekap</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // ⚠️ PENTING: GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA
+        // ==========================================
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzcXyFzVODNpORD5m1PEQIe8Y3hdZbQyT3GXcjgr_O4JhQnc8r1YqHUzO4Jzi6yzZbB5A/exec'; // GANTI INI NANTI
+        
+        // PWA Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').then(reg => {
+                    console.log('ServiceWorker registered');
+                }).catch(err => {
+                    console.log('ServiceWorker error:', err);
+                });
+            });
+        }
+
+        // Set default dates for Rekap
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('filter_start').value = today;
+        document.getElementById('filter_end').value = today;
+
+        // UI Routing Logic
+        function switchTab(tabId) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            // Reset nav colors
+            document.querySelectorAll('.nav-btn').forEach(el => {
+                el.classList.remove('text-blue-600');
+                el.classList.add('text-gray-400');
+                // ubah icon ke outline
+                const icon = el.querySelector('i');
+                icon.className = icon.className.replace('ph-fill', 'ph');
+            });
+
+            // Show selected view
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            
+            // Highlight selected nav
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.remove('text-gray-400');
+            activeNav.classList.add('text-blue-600');
+            const activeIcon = activeNav.querySelector('i');
+            activeIcon.className = activeIcon.className.replace('ph ', 'ph-fill ');
+        }
+
+        // Image file preview & UI update
+        function previewFile(inputId, iconId, textId) {
+            const file = document.getElementById(inputId).files[0];
+            const icon = document.getElementById(iconId);
+            const text = document.getElementById(textId);
+            
+            if (file) {
+                icon.className = "ph-fill ph-check-circle text-2xl text-green-500";
+                text.innerText = "Terpilih";
+                text.classList.add("text-green-600");
+            } else {
+                icon.className = inputId.includes('qris') ? "ph ph-qr-code text-2xl text-gray-400" : "ph ph-camera text-2xl text-gray-400";
+                text.innerText = "Ambil/Pilih Foto";
+                text.classList.remove("text-green-600");
+            }
+        }
+
+        // Helper: Convert File to Base64 (with basic compression for speed)
+        function getBase64(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) {
+                    resolve('');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    // Kompresi gambar agar ukuran kecil
+                    const img = new Image();
+                    img.src = reader.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 600; // Resolusi diturunkan sedikit agar file lebih kecil
+                        let width = img.width;
+                        let height = img.height;
+
+                        // Hanya kecilkan jika ukuran aslinya lebih besar dari MAX_WIDTH
+                        if (width > MAX_WIDTH) {
+                            height = Math.round((height *= MAX_WIDTH / width));
+                            width = MAX_WIDTH;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        // Convert to base64 jpeg dengan kualitas 60% (0.6) untuk meminimalkan size
+                        const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
+                        // Extract base64 part only
+                        resolve(dataUrl.split(',')[1]); 
+                    }
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Format Currency
+        function formatRupiah(angka) {
+            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka);
+        }
+
+        // Live Input Formatting
+        function formatInputRupiah(input) {
+            let value = input.value.replace(/[^0-9]/g, '');
+            if (value) {
+                input.value = parseInt(value, 10).toLocaleString('id-ID');
+            } else {
+                input.value = '';
+            }
+        }
+
+        // Submit Data to Google Sheets
+        async function submitTransaksi(e) {
+            e.preventDefault();
+            
+            if(SCRIPT_URL.includes('XXXXXXXXXXXX')) {
+                Swal.fire('Peringatan', 'Anda belum memasukkan URL Google Apps Script di kode HTML.', 'warning');
+                return;
+            }
+
+            // Ambil semua nilai input
+            const nama_barang = document.getElementById('nama_barang').value.trim();
+            const harga_barang_input = document.getElementById('harga_barang').value.trim();
+            const nama_penjaga = document.getElementById('nama_penjaga').value.trim();
+
+            const fileBarang = document.getElementById('foto_barang').files[0];
+            const fileQris = document.getElementById('foto_qris').files[0];
+
+            // Validasi: Wajibkan SEMUA data terisi
+            if (!nama_barang || !harga_barang_input || !nama_penjaga || !fileBarang || !fileQris) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Data Belum Lengkap!',
+                    text: 'Pastikan semua kolom (termasuk Foto Barang dan Bukti QRIS) sudah diisi sebelum menyimpan.',
+                    confirmButtonColor: '#2563eb'
+                });
+                return; // Hentikan proses simpan
+            }
+
+            const btnSubmit = document.getElementById('btn-submit');
+            const originalBtnText = btnSubmit.innerHTML;
+            
+            // Loading State
+            btnSubmit.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Menyimpan...';
+            btnSubmit.disabled = true;
+
+            try {
+                // Bersihkan format titik untuk disimpan sebagai angka murni
+                const harga_barang = harga_barang_input.replace(/\./g, '');
+                
+                const base64Barang = await getBase64(fileBarang);
+                const base64Qris = await getBase64(fileQris);
+
+                // Payload
+                const payload = {
+                    action: 'simpan',
+                    data: {
+                        nama_barang: nama_barang,
+                        harga_barang: harga_barang,
+                        nama_penjaga: nama_penjaga,
+                        foto_barang: base64Barang,
+                        mime_barang: fileBarang ? fileBarang.type : '',
+                        foto_qris: base64Qris,
+                        mime_qris: fileQris ? fileQris.type : ''
+                    }
+                };
+
+                // Send to Google Apps Script
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Berhasil!',
+                        text: 'Transaksi berhasil dicatat.',
+                        confirmButtonColor: '#2563eb'
+                    });
+                    document.getElementById('form-catat').reset();
+                    // Reset icons
+                    document.getElementById('icon-foto-barang').className = "ph ph-camera text-2xl text-gray-400";
+                    document.getElementById('text-foto-barang').innerText = "Ambil/Pilih Foto";
+                    document.getElementById('icon-foto-qris').className = "ph ph-qr-code text-2xl text-gray-400";
+                    document.getElementById('text-foto-qris').innerText = "Ambil/Pilih Foto";
+                } else {
+                    throw new Error(result.message);
+                }
+
+            } catch (error) {
+                console.error(error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal',
+                    text: 'Terjadi kesalahan saat menyimpan data. Pastikan koneksi internet stabil.',
+                    confirmButtonColor: '#2563eb'
+                });
+            } finally {
+                // Reset Button
+                btnSubmit.innerHTML = originalBtnText;
+                btnSubmit.disabled = false;
+            }
+        }
+
+        // Fetch Data from Google Sheets
+        async function fetchRekap() {
+            if(SCRIPT_URL.includes('XXXXXXXXXXXX')) {
+                Swal.fire('Peringatan', 'Anda belum memasukkan URL Google Apps Script di kode HTML.', 'warning');
+                return;
+            }
+
+            const container = document.getElementById('rekap-container');
+            const totalLabel = document.getElementById('total-pendapatan');
+            const startDate = document.getElementById('filter_start').value;
+            const endDate = document.getElementById('filter_end').value;
+
+            container.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-8">
+                    <i class="ph ph-spinner animate-spin text-4xl text-blue-500 mb-2"></i>
+                    <p class="text-sm text-gray-500">Mengambil data dari server...</p>
+                </div>
+            `;
+            totalLabel.innerText = "Rp ...";
+
+            try {
+                // Request format: SCRIPT_URL?action=rekap&start=YYYY-MM-DD&end=YYYY-MM-DD
+                const url = `${SCRIPT_URL}?action=rekap&start=${startDate}&end=${endDate}`;
+                const response = await fetch(url);
+                const result = await response.json();
+
+                if (result.status === 'success') {
+                    const data = result.data;
+                    
+                    if (data.length === 0) {
+                        container.innerHTML = `
+                            <div class="text-center py-6">
+                                <i class="ph ph-empty text-4xl text-gray-300 mb-2"></i>
+                                <p class="text-sm text-gray-500">Tidak ada transaksi pada tanggal tersebut.</p>
+                            </div>
+                        `;
+                        totalLabel.innerText = formatRupiah(0);
+                        return;
+                    }
+
+                    let html = '<ul class="divide-y divide-gray-100">';
+                    let totalPendapatan = 0;
+
+                    data.forEach((item, index) => {
+                        totalPendapatan += parseInt(item.harga_barang);
+                        
+                        // Buat link foto jika ada
+                        let fotoBarangHtml = item.url_foto_barang ? `<a href="${item.url_foto_barang}" target="_blank" class="text-blue-500 hover:underline"><i class="ph ph-image"></i> Foto</a>` : '<span class="text-gray-300">-</span>';
+                        let fotoQrisHtml = item.url_foto_qris ? `<a href="${item.url_foto_qris}" target="_blank" class="text-green-500 hover:underline"><i class="ph ph-qr-code"></i> QRIS</a>` : '<span class="text-gray-300">-</span>';
+
+                        html += `
+                            <li class="py-3 px-1 animate-[fadeIn_0.3s_ease-in-out]" style="animation-delay: ${index * 0.05}s">
+                                <div class="flex justify-between items-start mb-1">
+                                    <div>
+                                        <p class="font-semibold text-gray-800 text-sm">${item.nama_barang}</p>
+                                        <p class="text-[10px] text-gray-500"><i class="ph ph-clock"></i> ${item.tanggal}</p>
+                                    </div>
+                                    <span class="font-bold text-green-600 text-sm">${formatRupiah(item.harga_barang)}</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-2 text-xs">
+                                    <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded flex items-center gap-1">
+                                        <i class="ph-fill ph-user"></i> ${item.nama_penjaga}
+                                    </span>
+                                    <div class="flex gap-3">
+                                        ${fotoBarangHtml}
+                                        ${fotoQrisHtml}
+                                    </div>
+                                </div>
+                            </li>
+                        `;
+                    });
+                    
+                    html += '</ul>';
+                    container.innerHTML = html;
+                    totalLabel.innerText = formatRupiah(totalPendapatan);
+
+                } else {
+                    throw new Error(result.message);
+                }
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = `
+                    <div class="text-center py-6 text-red-500">
+                        <i class="ph ph-warning-circle text-4xl mb-2"></i>
+                        <p class="text-sm">Gagal mengambil data. Coba lagi.</p>
+                    </div>
+                `;
+                totalLabel.innerText = "Rp 0";
+            }
+        }
+    </script>
+</body>
+</html>
